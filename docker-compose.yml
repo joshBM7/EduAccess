@@ -1,0 +1,31 @@
+services:
+  mlflow:                                   # serveur de suivi + registre de modèles
+    build: { context: ., dockerfile: Dockerfile.mlflow }
+    ports: ["5000:5000"]
+    volumes: ["mlflow-data:/mlflow"]
+
+  pipeline:                                 # docker compose run --rm pipeline  (dvc repro)
+    build: { context: ., target: pipeline }
+    profiles: ["tools"]
+    environment: [MLFLOW_TRACKING_URI=http://mlflow:5000]
+    volumes: [".:/app"]
+    depends_on: [mlflow]
+
+  api:
+    build: { context: ., target: serve }
+    ports: ["8000:8000"]
+    environment:
+      - MLFLOW_TRACKING_URI=http://mlflow:5000
+      # - MODEL_URI=models:/eduaccess-risk-model@champion   # charger depuis le registre MLflow
+    volumes: ["./models:/app/models:ro"]
+    depends_on: [mlflow]
+
+  ui:
+    build: { context: ., target: serve }
+    command: streamlit run app/streamlit_app.py --server.port 8501 --server.address 0.0.0.0
+    environment: [API_URL=http://api:8000]
+    ports: ["8501:8501"]
+    depends_on: [api]
+
+volumes:
+  mlflow-data:

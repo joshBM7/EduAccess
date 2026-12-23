@@ -1,0 +1,62 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: python -m eduaccess.prepare
+    deps:
+    - path: data/raw
+      hash: md5
+      md5: fafd2365b30836d7c546e0b630f8dc47.dir
+      size: 1557764
+      nfiles: 4
+    - path: eduaccess/data.py
+      hash: md5
+      md5: de8021cc658de83b566a8fd7c3778449
+      size: 5596
+      isexec: true
+    - path: eduaccess/prepare.py
+      hash: md5
+      md5: 31b91be2dda8ca1dd465dbd6fbf813e2
+      size: 727
+      isexec: true
+    params:
+      params.yaml:
+        data.early_days: 90
+    outs:
+    - path: data/processed/dataset.csv
+      hash: md5
+      md5: 7ccb6a292ad872ba8d06f8f5f6eafc20
+      size: 398935
+  train:
+    cmd: python -m eduaccess.train
+    deps:
+    - path: data/processed/dataset.csv
+      hash: md5
+      md5: 7ccb6a292ad872ba8d06f8f5f6eafc20
+      size: 398935
+    - path: eduaccess/train.py
+      hash: md5
+      md5: 7c3eb70867b1213530f83eece8d1c56e
+      size: 6528
+      isexec: true
+    params:
+      params.yaml:
+        train:
+          test_size: 0.2
+          cv: 5
+          seed: 42
+          lr_max_iter: 1000
+          rf_n_estimators: 200
+          rf_min_samples_leaf: 5
+    outs:
+    - path: models/metrics.json
+      hash: md5
+      md5: 33019f8ea6c215ab53519bcc297b3ab3
+      size: 1444
+    - path: models/model.joblib
+      hash: md5
+      md5: dc7d46a6a719b378e09107760115da03
+      size: 6090
+    - path: models/scores.json
+      hash: md5
+      md5: 526940121788acb4a1d0172ad66d5f52
+      size: 206

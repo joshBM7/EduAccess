@@ -1,0 +1,12 @@
+data:
+  raw_dir: data/raw
+  processed: data/processed/dataset.csv
+  early_days: 90          # fenêtre d'observation (détection précoce)
+  synthetic_n: 4000       # taille des données synthétiques (si pas d'OULAD)
+train:
+  test_size: 0.2
+  cv: 5
+  seed: 42
+  lr_max_iter: 1000
+  rf_n_estimators: 200
+  rf_min_samples_leaf: 5

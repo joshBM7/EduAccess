@@ -1,0 +1,24 @@
+stages:
+  prepare:
+    cmd: python -m eduaccess.prepare
+    deps:
+      - data/raw
+      - eduaccess/data.py
+      - eduaccess/prepare.py
+    params:
+      - data.early_days
+    outs:
+      - data/processed/dataset.csv
+  train:
+    cmd: python -m eduaccess.train
+    deps:
+      - data/processed/dataset.csv
+      - eduaccess/train.py
+    params:
+      - train
+    outs:
+      - models/model.joblib
+      - models/metrics.json
+    metrics:
+      - models/scores.json:
+          cache: false
